@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+/* Esconde a barra de rolagem da área do teleprompter (a rolagem é controlada por JS). */
+.prompter-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.prompter-scroll {
+  -ms-overflow-style: none;
+}
