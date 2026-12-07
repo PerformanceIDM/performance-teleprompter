@@ -94,6 +94,19 @@ test.describe("Performance Teleprompter — smoke", () => {
     // No Chromium headless sem câmera, deve aparecer a mensagem de erro
     // OU o preview — o importante é não quebrar a página.
     await expect(page.getByTestId("btn-record-play-pause")).toBeVisible();
+    // A câmera (mesmo sem stream) ocupa a tela inteira — não pode ser um
+    // traço horizontal: o preview cobre praticamente toda a viewport.
+    const vp = page.viewportSize()!;
+    const box = await page.getByTestId("camera-preview").boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.width).toBeGreaterThanOrEqual(vp.width - 2);
+    expect(box!.height).toBeGreaterThanOrEqual(vp.height - 2);
+    // Ocultar o dock deixa a tela limpa; mostrar traz os controles de volta.
+    await page.getByTestId("btn-hide-dock").click();
+    await expect(page.getByTestId("btn-show-dock")).toBeVisible();
+    await expect(page.getByTestId("btn-record-play-pause")).toBeHidden();
+    await page.getByTestId("btn-show-dock").click();
+    await expect(page.getByTestId("btn-record-play-pause")).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(1);
   });
@@ -110,9 +123,14 @@ test.describe("Performance Teleprompter — smoke", () => {
     expect(sw.ok()).toBeTruthy();
   });
 
-  test("login em modo local mostra aviso e permite continuar", async ({ page }) => {
+  test("login mostra formulário e permite continuar sem conta", async ({ page }) => {
     await page.goto("/login");
     await expect(page).toHaveURL(/\/login/);
-    await expect(page.getByText("Modo local ativo")).toBeVisible();
+    // Com o Supabase configurado, a tela mostra o formulário de login
+    // e o link para usar sem conta (modo local).
+    await expect(page.getByTestId("login-email")).toBeVisible();
+    await expect(page.getByText("Continuar sem entrar (modo local)")).toBeVisible();
+    await page.getByText("Continuar sem entrar (modo local)").click();
+    await expect(page).toHaveURL(/\/$/);
   });
 });

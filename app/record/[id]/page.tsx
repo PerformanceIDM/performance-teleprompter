@@ -76,77 +76,76 @@ export default function RecordPage() {
   };
 
   return (
-    <div className="flex h-dvh flex-col bg-zinc-950">
-      <div className="flex items-center gap-3 px-4 py-3">
-        <button
-          type="button"
-          onClick={() => router.push(`/editor/${id}`)}
-          className="inline-flex min-h-11 items-center rounded-full bg-zinc-800 px-4 text-sm font-semibold text-zinc-200 hover:bg-zinc-700"
-        >
-          ← Editar
-        </button>
-        <h1 className="min-w-0 flex-1 truncate text-base font-bold text-white sm:text-lg">
-          Gravando: {script.title || "Roteiro sem título"}
-        </h1>
-        <Link
-          href={`/prompter/${id}`}
-          className="inline-flex min-h-11 items-center rounded-full bg-zinc-800 px-4 text-sm font-semibold text-zinc-200 hover:bg-zinc-700"
-        >
-          Só teleprompter
-        </Link>
-      </div>
-
-      <div className="min-h-0 flex-1 px-3 pb-3 sm:px-4">
-        <Recorder
-          overlay={
-            <Teleprompter
-              ref={prompterRef}
-              content={script.content}
-              settings={overlaySettings}
-              onSettingsChange={handleSettingsChange}
-              controls="none"
-            />
-          }
-          controls={
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <button
-                type="button"
-                onClick={() => prompterRef.current?.toggle()}
-                data-testid="btn-record-play-pause"
-                className="min-h-14 min-w-14 rounded-full bg-red-600 px-7 text-base font-bold text-white hover:bg-red-500 active:scale-95"
-              >
-                {playing ? "⏸ Pausar texto" : "▶ Iniciar texto"}
-              </button>
-              <button
-                type="button"
-                onClick={() => prompterRef.current?.speedDown()}
-                className="min-h-14 min-w-14 rounded-full bg-zinc-800 text-xl font-bold text-zinc-100 hover:bg-zinc-700 active:scale-95"
-                aria-label="Diminuir velocidade"
-              >
-                −
-              </button>
-              <span className="min-w-20 text-center text-sm text-zinc-300">
-                <strong className="text-base text-white">{settings.wpm}</strong> ppm
-              </span>
-              <button
-                type="button"
-                onClick={() => prompterRef.current?.speedUp()}
-                className="min-h-14 min-w-14 rounded-full bg-zinc-800 text-xl font-bold text-zinc-100 hover:bg-zinc-700 active:scale-95"
-                aria-label="Aumentar velocidade"
-              >
-                +
-              </button>
-              <button
-                type="button"
-                onClick={() => prompterRef.current?.restart()}
-                className="min-h-14 rounded-full bg-zinc-800 px-5 text-base font-semibold text-zinc-100 hover:bg-zinc-700 active:scale-95"
-              >
-                ↺ Reiniciar
-              </button>
-            </div>
-          }
-        />
-      </div>
+    <div className="h-dvh w-full overflow-hidden bg-black">
+      <Recorder
+        topBar={
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => router.push(`/editor/${id}`)}
+              className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-black/50 px-4 text-sm font-semibold text-zinc-200 backdrop-blur hover:bg-black/70"
+            >
+              ← Editar
+            </button>
+            <h1 className="min-w-0 flex-1 truncate text-base font-bold text-white drop-shadow sm:text-lg">
+              Gravando: {script.title || "Roteiro sem título"}
+            </h1>
+            <Link
+              href={`/prompter/${id}`}
+              className="inline-flex min-h-11 shrink-0 items-center rounded-full bg-black/50 px-4 text-sm font-semibold text-zinc-200 backdrop-blur hover:bg-black/70"
+            >
+              Só teleprompter
+            </Link>
+          </div>
+        }
+        overlay={
+          <Teleprompter
+            ref={prompterRef}
+            content={script.content}
+            settings={overlaySettings}
+            onSettingsChange={handleSettingsChange}
+            controls="none"
+          />
+        }
+        controls={
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => prompterRef.current?.toggle()}
+              data-testid="btn-record-play-pause"
+              className="min-h-14 min-w-14 rounded-full bg-red-600 px-7 text-base font-bold text-white hover:bg-red-500 active:scale-95"
+            >
+              {playing ? "⏸ Pausar texto" : "▶ Iniciar texto"}
+            </button>
+            <button
+              type="button"
+              onClick={() => prompterRef.current?.speedDown()}
+              className="min-h-14 min-w-14 rounded-full bg-zinc-800/90 text-xl font-bold text-zinc-100 hover:bg-zinc-700 active:scale-95"
+              aria-label="Diminuir velocidade"
+            >
+              −
+            </button>
+            <span className="min-w-20 text-center text-sm text-zinc-300">
+              <strong className="text-base text-white">{settings.wpm}</strong> ppm
+            </span>
+            <button
+              type="button"
+              onClick={() => prompterRef.current?.speedUp()}
+              className="min-h-14 min-w-14 rounded-full bg-zinc-800/90 text-xl font-bold text-zinc-100 hover:bg-zinc-700 active:scale-95"
+              aria-label="Aumentar velocidade"
+            >
+              +
+            </button>
+            <button
+              type="button"
+              onClick={() => prompterRef.current?.restart()}
+              className="min-h-14 rounded-full bg-zinc-800/90 px-5 text-base font-semibold text-zinc-100 hover:bg-zinc-700 active:scale-95"
+            >
+              ↺ Reiniciar
+            </button>
+          </div>
+        }
+      />
     </div>
   );
 }
