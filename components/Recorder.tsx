@@ -54,6 +54,8 @@ export default function Recorder({ overlay, controls, topBar }: RecorderProps) {
   const [videoUrl, setVideoUrl] = useState("");
   const [videoName, setVideoName] = useState("");
   const [dockVisible, setDockVisible] = useState(true);
+  const [dockHeight, setDockHeight] = useState(176);
+  const dockRef = useRef<HTMLDivElement>(null);
   const [supported] = useState(
     () =>
       typeof navigator !== "undefined" &&
@@ -181,6 +183,20 @@ export default function Recorder({ overlay, controls, topBar }: RecorderProps) {
     };
   }, [videoUrl]);
 
+  // Mede a altura real do dock (que varia conforme a quebra de linha dos
+  // botões em cada largura de tela) e reserva exatamente esse espaço para
+  // ele, para o texto do teleprompter nunca passar por baixo dos botões.
+  useEffect(() => {
+    if (!dockVisible) return;
+    const el = dockRef.current;
+    if (!el) return;
+    const measure = () => setDockHeight(el.offsetHeight);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [dockVisible]);
+
   if (!supported) {
     return (
       <div className="flex h-full items-center justify-center p-6 text-center">
@@ -232,12 +248,22 @@ export default function Recorder({ overlay, controls, topBar }: RecorderProps) {
         </div>
       )}
 
-      {/* Teleprompter sobreposto — ocupa a tela toda quando o dock está oculto */}
+      {/* Sombra suave atrás do texto para ele continuar legível sobre a
+          câmera clara. É só um efeito na tela: a gravação registra apenas
+          o stream da câmera, então nada disso entra no vídeo final. */}
       {overlay && (
         <div
-          className={`absolute inset-x-0 top-0 z-10 ${
-            dockVisible ? "bottom-44 sm:bottom-48" : "bottom-0"
-          }`}
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 top-0 z-[5] h-2/5 bg-gradient-to-b from-black/70 via-black/35 to-transparent"
+        />
+      )}
+
+      {/* Teleprompter sobreposto — ocupa a tela toda quando o dock está oculto.
+          Quando o dock está visível, termina exatamente onde ele começa. */}
+      {overlay && (
+        <div
+          className="absolute inset-x-0 top-0 z-10"
+          style={{ bottom: dockVisible ? dockHeight : 0 }}
         >
           {overlay}
         </div>
@@ -260,7 +286,10 @@ export default function Recorder({ overlay, controls, topBar }: RecorderProps) {
 
       {/* Dock de controles flutuante */}
       {dockVisible ? (
-        <div className="absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/90 via-black/70 to-transparent px-3 pb-3 pt-10">
+        <div
+          ref={dockRef}
+          className="absolute inset-x-0 bottom-0 z-30 bg-gradient-to-t from-black/90 via-black/70 to-transparent px-3 pb-3 pt-10"
+        >
           {controls && <div className="mb-3 flex justify-center">{controls}</div>}
           <div className="flex flex-wrap items-center justify-center gap-2">
             {devices.length > 1 && (

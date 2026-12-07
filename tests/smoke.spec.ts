@@ -101,6 +101,12 @@ test.describe("Performance Teleprompter — smoke", () => {
     expect(box).not.toBeNull();
     expect(box!.width).toBeGreaterThanOrEqual(vp.width - 2);
     expect(box!.height).toBeGreaterThanOrEqual(vp.height - 2);
+    // O fundo do teleprompter é transparente no modo gravação: o texto
+    // flutua sobre a câmera em vez de cobri-la com um bloco preto.
+    const teleBg = await page
+      .getByTestId("teleprompter")
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(["rgba(0, 0, 0, 0)", "transparent"]).toContain(teleBg);
     // Ocultar o dock deixa a tela limpa; mostrar traz os controles de volta.
     await page.getByTestId("btn-hide-dock").click();
     await expect(page.getByTestId("btn-show-dock")).toBeVisible();

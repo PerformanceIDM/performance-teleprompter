@@ -69,8 +69,12 @@ export default function RecordPage() {
 
   const overlaySettings: PrompterSettings = {
     ...settings,
-    // No modo gravação o texto fica próximo da câmera (topo) e translúcido.
-    backgroundOpacity: Math.min(settings.backgroundOpacity, 55),
+    // No modo gravação o texto flutua sobre a câmera: fundo transparente
+    // para a imagem aparecer atrás do texto. A opacidade do fundo fica em
+    // 100% porque ela é aplicada ao contêiner de rolagem — se fosse menor,
+    // o texto também ficaria transparente.
+    backgroundColor: "transparent",
+    backgroundOpacity: 100,
     fontSize: Math.min(settings.fontSize, 34),
     guideY: 22,
   };
